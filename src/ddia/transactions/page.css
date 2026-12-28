@@ -91,7 +91,7 @@ main li + li { margin-top: 8px; }
 .framed .theme { display: none; }
 .langs { display: flex; gap: 2px; border: 1px solid var(--line-2); border-radius: 99px; padding: 2px; }
 .langs button { min-width: 42px; border: 0; padding: 5px 10px; }
-.langs button:hover { color: var(--ink); }
+.langs button:not([aria-pressed='true']):hover { color: var(--ink); }
 .langs [aria-pressed='true'] { background: var(--ink); color: var(--hall); font-weight: 700; }
 @media (min-width: 1180px) { .langs { position: fixed; top: 24px; left: max(24px, calc(50% - 582px)); } }
 

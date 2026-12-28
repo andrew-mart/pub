@@ -30,7 +30,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 56px 24px 96px; }
 html[lang='ru'] main[lang='en'], html[lang='en'] main[lang='ru'] { display: none; }
 .langs { position: absolute; top: 18px; right: 20px; display: flex; gap: 2px; border: 1px solid var(--line); border-radius: 99px; padding: 2px; }
 .langs button { min-width: 42px; border: 0; border-radius: 99px; background: none; padding: 5px 10px; font: inherit; font-size: 14px; line-height: 1.4; color: var(--ink-2); cursor: pointer; }
-.langs button:hover { color: var(--ink); }
+.langs button:not([aria-pressed='true']):hover { color: var(--ink); }
 .langs [aria-pressed='true'] { background: var(--ink); color: var(--hall); font-weight: 700; }
 [hidden] { display: none !important; }
 h1, h2 { margin: 0; font-family: 'Oswald', 'Arial Narrow', sans-serif; font-weight: 600; line-height: 1.1; }
