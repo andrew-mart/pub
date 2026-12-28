@@ -15,7 +15,7 @@
   ["${mistake.value} ₽","₽${mistake.value}"],
   ["T1 не зафиксировала","T1 hasn’t committed"],
   ["T1 откатилась:","T1 rolled back:"],
-  ["цены 40 ₽ больше нет","the price ₽40 is gone"],
+  ["цены 40 ₽ больше нет","the ₽40 price is gone"],
   ["Касса","Cashier"],
   ["цену ещё не читала","hasn’t read the price yet"],
   ["увидела ${seen} ₽","saw ₽${seen}"],

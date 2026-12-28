@@ -24,7 +24,7 @@
   ["Касса","Cashier"],
   ["ставит цену 40 ₽ вместо 400","sets the price to ₽40 instead of ₽400"],
   ["замечает ошибку и откатывает изменение","notices the mistake and rolls the change back"],
-  ["видит цену ${rub(seen.price)}","sees the price ${rub(seen.price)}"],
+  ["видит цену ${rub(seen.price)}","sees the price: ${rub(seen.price)}"],
   ["продаёт билет за ${rub(seen.price)}","sells a ticket for ${rub(seen.price)}"],
   ["Билет продан за 400 ₽.","The ticket was sold for ₽400."],
   ["Билет продан за 40 ₽. Такой цены в базе никогда не было: её отменили.","The ticket was sold for ₽40. That price never existed in the database: it was cancelled."],

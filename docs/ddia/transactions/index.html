@@ -1731,7 +1731,7 @@ Process 126 waits for ShareLock on transaction 101; blocked by process 125.</cod
     <li><a href="#two-phase">Two-phase locking</a></li>
     <li><a href="#ssi">A snapshot with a check</a></li>
     <li class="part">Putting it together</li>
-    <li><a href="#summary">What protects from what</a></li>
+    <li><a href="#summary">What protects against what</a></li>
     <li><a href="#choice">What to choose</a></li>
     <li><a href="#quiz">Test yourself</a></li>
     <li><a href="#about">About this page</a></li>
@@ -1974,7 +1974,7 @@ SELECT pg_xact_status('101');       -- committed, aborted or in progress</code><
           <tr><th scope="row">T1 writes 8</th><td>version 10, replaced by 101<br>version 8, created by 101</td><td>the number 101 in the old version is the lock</td></tr>
           <tr><th scope="row">T2 wants to write 7</th><td>the same</td><td>it sees 101, which is still running, and goes to sleep</td></tr>
           <tr><th scope="row">T1 commits</th><td>the number 101 is now for real</td><td>T2 wakes up</td></tr>
-          <tr><th scope="row">T2 writes 7</th><td>version 8, replaced by 102<br>version 7, created by 102</td><td>T2 takes the fresh version, 8, rechecks WHERE and puts 7. It hasn’t overwritten anything unfinished: 8 is already committed</td></tr>
+          <tr><th scope="row">T2 writes 7</th><td>version 8, replaced by 102<br>version 7, created by 102</td><td>T2 takes the fresh version, 8, rechecks WHERE and writes 7. It hasn’t overwritten anything unfinished: 8 is already committed</td></tr>
         </tbody>
       </table></div>
       <p>The write is clean, but the number in it is stale. The command <code>SET qty = 7</code> carries a ready-made answer computed from 10. The command <code>SET qty = qty - 3</code> would have taken the fresh 8 at the last step and arrived at 5.</p>
@@ -1987,7 +1987,7 @@ SELECT pg_xact_status('101');       -- committed, aborted or in progress</code><
 
 <section id="who-finished">
   <h2>How SELECT knows who has finished</h2>
-  <p>In the previous section the admin had already written the price ₽40 but hadn’t finished, and the cashier still got 400. How did SELECT know the admin wasn’t done? The price itself doesn’t say a word about it.</p>
+  <p>In the previous section the admin had already written the ₽40 price but hadn’t finished, and the cashier still got 400. How did SELECT know the admin wasn’t done? The price itself doesn’t say a word about it.</p>
   <p>Let’s follow it from the very beginning, when the database is still empty. Press the button under the diagram: each press is one event.</p>
   <figure class="card" id="booth" data-widget="booth">
     <p>A transaction that changes the price gets a number and signs its version with it. SELECT starts with a snapshot: it notes which numbers are running now and which one comes next. Whoever is in the snapshot, or showed up later, hasn’t finished as far as SELECT is concerned. About the others it asks the status log: committed or aborted?</p>
@@ -2181,7 +2181,7 @@ WHERE id = 7 AND version = 3;   -- 0 rows: the version is already 4</code></pre>
   <details class="hood">
     <summary><svg class="i" aria-hidden="true"><use href="#i-reel"/></svg>Under the hood: why the locks never met</summary>
     <div class="hood-body">
-      <p class="short">Each wrote a number into their own row. There is no shared row where they could collide, so nobody had to wait.</p>
+      <p class="short">Each wrote their number into their own row. There is no shared row where they could collide, so nobody had to wait.</p>
       <pre tabindex="0"><code> exit  | value  | created | replaced
  left  | open   | 100     | 101  electrician
  right | open   | 100     | 102  cleaner
@@ -2375,7 +2375,7 @@ Process 126 waits for ShareLock on transaction 101; blocked by process 125.</cod
   <figure class="card" id="ssi-lab" data-lab="auto" data-story="exits" data-levels="ssi" data-order="112122" data-shown="4" data-presets="112122@4:The write came before the read;121212@5:The write came after the read">
     <p>The electrician has closed the left exit but not committed. The cleaner sees both exits open in their snapshot and closes the right one. By the time the cleaner commits, the electrician has finished, and the database aborts the cleaner: the decision was based on stale data.</p>
   </figure>
-  <p>What was read goes stale in two ways, and both are in the buttons above the diagram. Either someone else’s write was already there, but the snapshot hid it. Or it appeared after the read: then the mark that the read left on the index goes off. It looks like a lock, except that it holds nobody back, it only reports. On the screen it is the eye: it is crossed out when what was read has gone stale.</p>
+  <p>What was read can go stale in two ways, and the buttons above the diagram show both. Either someone else’s write was already there, but the snapshot hid it. Or it appeared after the read: then the mark that the read left on the index goes off. It looks like a lock, except that it holds nobody back, it only reports. On the screen it is the eye: it is crossed out when what was read has gone stale.</p>
   <details class="hood">
     <summary><svg class="i" aria-hidden="true"><use href="#i-reel"/></svg>Under the hood: what a read mark is</summary>
     <div class="hood-body">
@@ -2406,7 +2406,7 @@ Process 126 waits for ShareLock on transaction 101; blocked by process 125.</cod
 </section>
 
 <section id="summary">
-  <h2>What protects from what</h2>
+  <h2>What protects against what</h2>
   <p>Each cell holds all the step orders of one story from this page. Red dots are the orders in which the data breaks.</p>
   <figure class="card" data-widget="summary">
     <p>Read committed rules out dirty reads and dirty writes. Snapshot isolation adds read skew, and in PostgreSQL, Oracle and SQL Server lost updates too. Write skew and phantoms are ruled out only by serializability.</p>
@@ -2963,7 +2963,7 @@ const Stories = (() => {
               { op: 'rollback', sql: () => 'ROLLBACK', say: () => (EN ? "notices the mistake and rolls the change back" : 'замечает ошибку и откатывает изменение') },
             ],
             [
-              { op: 'read', key: 'price', as: 'price', sql: () => 'SELECT price\nFROM session', say: (seen) => `${EN ? `sees the price ${rub(seen.price)}` : `видит цену ${rub(seen.price)}`}`, brief: rub },
+              { op: 'read', key: 'price', as: 'price', sql: () => 'SELECT price\nFROM session', say: (seen) => `${EN ? `sees the price: ${rub(seen.price)}` : `видит цену ${rub(seen.price)}`}`, brief: rub },
               { op: 'write', key: 'sale', value: (seen) => seen.price, sql: (seen) => `INSERT INTO sales\nVALUES (${seen.price})`, say: (seen) => `${EN ? `sells a ticket for ${rub(seen.price)}` : `продаёт билет за ${rub(seen.price)}`}` },
               COMMIT,
             ],
@@ -3400,7 +3400,7 @@ const Hood = (() => {
     const appeared = !keepsSnapshot && !isFirst ? event.picture.heap.find((row) => row.xminOwner === 1 - event.tx && row.state === 'committed' && row.key === step.key) : undefined;
     if (appeared !== undefined) return `${EN ? `This command has a new snapshot of its own. Between the two SELECTs ${appeared.xmin} managed to commit, and its version, “${shown(appeared.value)}”, is now visible. The first SELECT looked at the earlier snapshot, so the two numbers refer to different moments.` : `У этой команды свой, новый снимок. Между двумя SELECT успела зафиксироваться ${appeared.xmin}, и её версия, «${shown(appeared.value)}», уже видна. Первый SELECT смотрел в прежний снимок, поэтому два числа относятся к разным моментам.`}`;
     const why = passed === undefined ? explainFate(c) : passed.state === 'running' ? `${EN ? `Version “${shown(passed.value)}” was created by ${passed.xmin}. That one is among the running, so ${who} skips this version and takes the previous one.` : `Версию «${shown(passed.value)}» создала ${passed.xmin}. Она есть среди работающих, поэтому ${who} эту версию пропускает и берёт прежнюю.`}` : `${EN ? `Version “${shown(passed.value)}” was created by ${passed.xmin}. By now it has committed, but in ${who}’s snapshot it hasn’t finished yet, and the snapshot is what counts. So ${who} doesn’t see this version.` : `Версию «${shown(passed.value)}» создала ${passed.xmin}. Сейчас она уже зафиксирована, но в снимке ${who} ещё не закончила, а верят снимку. Поэтому ${who} эту версию не видит.`}`;
-    const mark = level === 'ssi' ? ` ${EN ? `What was read gets a SIReadLock mark: it holds nobody back, but later it will show whether the read has gone stale.` : `На прочитанном остаётся отметка SIReadLock: она никого не держит, но позже покажет, не устарело ли чтение.`}` : (EN ? " Reading takes no row locks and waits for nobody else’s." : ' Замков на строки чтение не берёт и чужих не ждёт.');
+    const mark = level === 'ssi' ? ` ${EN ? `What was read gets an SIReadLock mark: it holds nobody back, but later it will show whether the read has gone stale.` : `На прочитанном остаётся отметка SIReadLock: она никого не держит, но позже покажет, не устарело ли чтение.`}` : (EN ? " Reading takes no row locks and waits for nobody else’s." : ' Замков на строки чтение не берёт и чужих не ждёт.');
     return `${snapshot} ${why}${mark}`;
   }
 
@@ -3418,7 +3418,7 @@ const Hood = (() => {
     const number = hadXid ? `${EN ? `${who} already has a number, ${xid}.` : `Номер у ${who} уже есть, ${xid}.`}` : `${EN ? `${who} gets number ${xid}.` : `${who} получает номер ${xid}.`}`;
     if (old === undefined) return `${EN ? `${number} The new row lands in the table marked “created by ${xid}”, and until the commit only ${who} itself can see it. There is no old version, so there is no lock for anyone else to trip over.` : `${number} Новая строка ложится в таблицу с пометкой «создала ${xid}», и до фиксации её видит только сама ${who}. Старой версии нет, значит, нет и замка, о который споткнулся бы кто-то другой.`}`;
     if (!event.resumed) return `${EN ? `${number} The database doesn’t erase the old version, “${shown(old.value)}”: it writes ${xid} into the “replaced by” field and puts a new one, “${shown(now)}”, next to it. That number in the old version is the exclusive lock.` : `${number} Старую версию, «${shown(old.value)}», база не стирает: вписывает в поле «заменила» номер ${xid} и кладёт рядом новую, «${shown(now)}». Этот номер в старой версии и есть исключительный замок.`}`;
-    const wakeUp = `${EN ? `${otherFailed ? `${other} was aborted` : `${otherXid} has committed`}, there is nothing left to wait for. ${who} takes the fresh version, “${shown(old.value)}”, rechecks WHERE and puts the next one, “${shown(now)}”.` : `${otherFailed ? `${other} прервана` : `${otherXid} зафиксирована`}, ждать больше нечего. ${who} берёт свежую версию, «${shown(old.value)}», заново проверяет WHERE и кладёт следующую, «${shown(now)}».`}`;
+    const wakeUp = `${EN ? `${otherFailed ? `${other} was aborted` : `${otherXid} has committed`}, there is nothing left to wait for. ${who} takes the fresh version, “${shown(old.value)}”, rechecks WHERE and adds the next one, “${shown(now)}”.` : `${otherFailed ? `${other} прервана` : `${otherXid} зафиксирована`}, ждать больше нечего. ${who} берёт свежую версию, «${shown(old.value)}», заново проверяет WHERE и кладёт следующую, «${shown(now)}».`}`;
     if (step.key !== 'stock') return wakeUp;
     return seen.qty === undefined ? `${EN ? `${wakeUp} The database itself does the subtraction, now from ${old.value}, so the other desk’s handout isn’t lost.` : `${wakeUp} Вычитает сама база, уже от ${old.value}, поэтому чужая выдача не пропала.`}` : `${EN ? `${wakeUp} But the desk had computed the number ${now} from ${seen.qty}, before the wait. This command knows nothing about ${old.value}.` : `${wakeUp} Но число ${now} касса посчитала ещё от ${seen.qty}, до ожидания. Про ${old.value} эта команда ничего не знает.`}`;
   }
@@ -3666,13 +3666,13 @@ const Reader = (() => {
       events: QUESTION, hasShot: true, checked: 0,
       title: (EN ? "First SELECT takes a snapshot" : 'Сначала SELECT делает снимок'),
       text: (EN ? "It notes who is running now: 101, and which number is next: 102. Until the end of the query it trusts this snapshot, even if something changes in the database." : 'Он запоминает, кто сейчас работает: 101, и какой номер следующий: 102. До конца запроса он верит этому снимку, даже если в базе что-то изменится.'),
-      next: (EN ? "Check the price ₽400" : 'Проверить цену 400 ₽'),
+      next: (EN ? "Check the ₽400 price" : 'Проверить цену 400 ₽'),
     },
     {
       events: QUESTION, hasShot: true, checked: 1,
-      title: (EN ? "The price ₽400 fits" : 'Цена 400 ₽ подходит'),
+      title: (EN ? "₽400 passes the check" : 'Цена 400 ₽ подходит'),
       text: (EN ? "It was created by 100. That one isn’t in the snapshot, and in the log it is committed: the price is real. It was replaced by 101, but that one is in the snapshot, so it is still running. The replacement doesn’t count." : 'Создала её 100. На снимке её нет, в журнале она зафиксирована: цена настоящая. Заменила её 101, но та на снимке, то есть ещё работает. Замена не считается.'),
-      next: (EN ? "Check the price ₽40" : 'Проверить цену 40 ₽'),
+      next: (EN ? "Check the ₽40 price" : 'Проверить цену 40 ₽'),
     },
     {
       events: QUESTION, hasShot: true, checked: 2,
@@ -3819,7 +3819,7 @@ const Figures = (() => {
       `<path d="M18 40h150v24a9 9 0 0 0 0 18v24h-150v-24a9 9 0 0 0 0-18z" fill="var(--screen-soft)" stroke="${SOFT}" stroke-width="1.5"/>`,
       text(93, 87, `${EN ? `₽${committed}` : `${committed} ₽`}`, { size: 36, weight: 600, title: true, anchor: 'middle' }),
       mistake === undefined ? '' : `<g class="pulse"><g transform="rotate(-4 90 150)">${box(24, 122, 142, 56, { fill: 'var(--screen)', stroke: OWNER[0], dash: '6 4', thick: 2 })}${text(95, 148, `${EN ? `₽${mistake.value}` : `${mistake.value} ₽`}`, { size: 24, weight: 600, title: true, anchor: 'middle', fill: OWNER[0] })}${text(95, 168, (EN ? "T1 hasn’t committed" : 'T1 не зафиксировала'), { size: 12, anchor: 'middle', fill: OWNER[0], weight: 700 })}</g></g>`,
-      picture.states[0] === 'finished' ? text(93, 142, (EN ? "T1 rolled back:" : 'T1 откатилась:'), { anchor: 'middle', fill: SOFT }) + text(93, 160, (EN ? "the price ₽40 is gone" : 'цены 40 ₽ больше нет'), { anchor: 'middle', fill: SOFT }) : '',
+      picture.states[0] === 'finished' ? text(93, 142, (EN ? "T1 rolled back:" : 'T1 откатилась:'), { anchor: 'middle', fill: SOFT }) + text(93, 160, (EN ? "the ₽40 price is gone" : 'цены 40 ₽ больше нет'), { anchor: 'middle', fill: SOFT }) : '',
       `<path d="M190 18v178" stroke="${LINE}"/>`,
       text(208, 28, (EN ? "Cashier" : 'Касса'), { size: 15, weight: 700 }),
       text(208, 54, seen === undefined ? (EN ? "hasn’t read the price yet" : 'цену ещё не читала') : `${EN ? `saw ₽${seen}` : `увидела ${seen} ₽`}`, { fill: seen === undefined ? SOFT : tone(seen), weight: seen === undefined ? 400 : 700 }),
@@ -4965,9 +4965,9 @@ const Figures = (() => {
     const writer = desks.findIndex(({ holds }) => holds === 'write');
     const readers = desks.flatMap(({ holds }, tx) => (holds === 'read' ? [tx] : []));
     if (writer !== -1) return `${EN ? `Locked by desk ${writer + 1}: no reading either` : `Заперта кассой ${writer + 1}: читать тоже нельзя`}`;
-    if (readers.length === 2) return (EN ? "Anyone may read, nobody may change" : 'Читать можно всем, менять никому');
-    if (readers.length === 1) return `${EN ? `Anyone may read, only desk ${readers[0] + 1} may change` : `Читать можно всем, менять только кассе ${readers[0] + 1}`}`;
-    return (EN ? "No locks: free to read and to change" : 'Замков нет: можно и читать, и менять');
+    if (readers.length === 2) return (EN ? "Anyone may read, nobody may write" : 'Читать можно всем, менять никому');
+    if (readers.length === 1) return `${EN ? `Anyone may read, only desk ${readers[0] + 1} may write` : `Читать можно всем, менять только кассе ${readers[0] + 1}`}`;
+    return (EN ? "No locks: free to read and write" : 'Замков нет: можно и читать, и менять');
   }
   const lockedRow = ({ row, desks }) => {
     const writer = desks.findIndex(({ holds }) => holds === 'write');
@@ -5062,7 +5062,7 @@ const Figures = (() => {
       fork: {
         title: (EN ? "What if…" : 'А что, если…'),
         text: (EN ? "The rule is the same, the case is different. Pick one and say how it will end." : 'Правило то же, а случай другой. Выберите и скажите сами, чем он кончится.'),
-        over: { title: (EN ? "You have worked through all the cases" : 'Вы разобрали все случаи'), text: `${EN ? `In short: <strong>many may read together, only one may change, and locks are released at the very end.</strong>` : `Коротко: <strong>читать можно вместе, менять только одному, а снимают замки в самом конце.</strong>`}` },
+        over: { title: (EN ? "You have worked through all the cases" : 'Вы разобрали все случаи'), text: `${EN ? `In short: <strong>many may read together, only one may write, and locks are released at the very end.</strong>` : `Коротко: <strong>читать можно вместе, менять только одному, а снимают замки в самом конце.</strong>`}` },
         back: (EN ? "To the other cases" : 'К другим случаям'),
       },
       drawStep: (index) => draw(STORY[index].view, Locks.eventsIn('both')),
@@ -5093,14 +5093,14 @@ const Figures = (() => {
       <div class="pick" role="group" aria-label="${EN ? `What to put the lock on` : `На что вешать замок`}">${locks.map(({ name }, index) => `<button type="button" data-lock="${index}">${name}</button>`).join('')}</div>
       <div class="scroll" tabindex="0"><table class="ranges"><thead><tr><td></td>${hours.map((hour) => `<th scope="col">${hour}</th>`).join('')}</tr></thead><tbody></tbody></table></div>
       <p class="say"></p>
-      <p class="legend"><span><i class="swatch need">${icon('waited')}</i>${EN ? `has to wait</span><span>` : `ждёт по делу</span><span>`}<i class="swatch extra">${icon('waited')}</i>${EN ? `waits for nothing</span><span>` : `ждёт напрасно</span><span>`}<i class="swatch"></i>${EN ? `goes through</span>` : `проходит</span>`}</p>`;
+      <p class="legend"><span><i class="swatch need">${icon('waited')}</i>${EN ? `has to wait</span><span>` : `ждёт по делу</span><span>`}<i class="swatch extra">${icon('waited')}</i>${EN ? `waits needlessly</span><span>` : `ждёт напрасно</span><span>`}<i class="swatch"></i>${EN ? `goes through</span>` : `проходит</span>`}</p>`;
     function render() {
       const { covers, text } = locks[chosen];
       const kind = (hall, hour) => (isAsked(hall, hour) ? 'need' : covers(hall, hour) ? 'extra' : 'free');
       const wasted = halls.flatMap((hall) => hours.map((hour) => kind(hall, hour))).filter((each) => each === 'extra').length;
       all('[data-lock]', host).forEach((button, index) => button.setAttribute('aria-pressed', String(index === chosen)));
-      one('tbody', host).innerHTML = halls.map((hall) => `<tr><th scope="row">${EN ? `Hall ${hall}` : `Зал ${hall}`}</th>${hours.map((hour) => `<td class="${kind(hall, hour)}">${kind(hall, hour) === 'free' ? '' : icon('waited')}<span class="sr">${{ need: (EN ? "has to wait" : 'ждёт по делу'), extra: (EN ? "waits for nothing" : 'ждёт напрасно'), free: (EN ? "goes through" : 'проходит') }[kind(hall, hour)]}</span></td>`).join('')}</tr>`).join('');
-      one('.say', host).textContent = `${EN ? `${text} Hours locked for nothing: ${wasted}.` : `${text} Напрасно запертых часов: ${wasted}.`}`;
+      one('tbody', host).innerHTML = halls.map((hall) => `<tr><th scope="row">${EN ? `Hall ${hall}` : `Зал ${hall}`}</th>${hours.map((hour) => `<td class="${kind(hall, hour)}">${kind(hall, hour) === 'free' ? '' : icon('waited')}<span class="sr">${{ need: (EN ? "has to wait" : 'ждёт по делу'), extra: (EN ? "waits needlessly" : 'ждёт напрасно'), free: (EN ? "goes through" : 'проходит') }[kind(hall, hour)]}</span></td>`).join('')}</tr>`).join('');
+      one('.say', host).textContent = `${EN ? `${text} Hours locked needlessly: ${wasted}.` : `${text} Напрасно запертых часов: ${wasted}.`}`;
     }
     host.addEventListener('click', ({ target }) => {
       const button = target.closest('[data-lock]');
@@ -5290,7 +5290,7 @@ const Figures = (() => {
       start: { ask: (EN ? "Does the transaction write data?" : 'Транзакция записывает данные?'), answers: [[(EN ? "No, it only reads" : 'Нет, только читает'), 'readOnly'], [(EN ? "Yes" : 'Да'), 'depends']] },
       depends: { ask: (EN ? "Does what it writes depend on what it read?" : 'То, что она записывает, зависит от прочитанного?'), answers: [[(EN ? "No" : 'Нет'), 'plain'], [(EN ? "Yes" : 'Да'), 'sameRow']] },
       sameRow: { ask: (EN ? "Does it change the same row it read?" : 'Она меняет ту же строку, которую прочитала?'), answers: [[(EN ? "Yes, the same one" : 'Да, ту же самую'), 'countable'], [(EN ? "No, it decides from some rows and changes others" : 'Нет, решает по одним, а меняет другие'), 'exists']] },
-      countable: { ask: (EN ? "Can the database compute the new value itself?" : 'Новое значение может посчитать сама база?'), answers: [[(EN ? "Yes, for example “minus two”" : 'Да, например «минус два»'), 'atomic'], [(EN ? "No, it takes my code" : 'Нет, нужен мой код'), 'lock']] },
+      countable: { ask: (EN ? "Can the database compute the new value itself?" : 'Новое значение может посчитать сама база?'), answers: [[(EN ? "Yes, for example “minus two”" : 'Да, например «минус два»'), 'atomic'], [(EN ? "No, it needs my code" : 'Нет, нужен мой код'), 'lock']] },
       exists: { ask: (EN ? "Do the rows it decides from already exist?" : 'Строки, по которым она решает, уже есть в базе?'), answers: [[(EN ? "Yes" : 'Да'), 'lockRead'], [(EN ? "No, it checks that there are none" : 'Нет, она проверяет, что их нет'), 'describable']] },
       describable: { ask: (EN ? "Can the rule be written as a database constraint?" : 'Правило можно описать ограничением базы?'), answers: [[(EN ? "Yes, for example “the login is unique”" : 'Да, например «логин уникален»'), 'constraint'], [(EN ? "No" : 'Нет'), 'serializable']] },
       readOnly: { title: (EN ? "Snapshot isolation" : 'Изоляция снимков'), text: (EN ? "A report or a backup will see a single moment and get in nobody’s way." : 'Отчёт или копия увидят один момент и никому не помешают.'), code: 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;' },
