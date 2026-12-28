@@ -36,12 +36,17 @@ test('chapter_Should_SpeakOnlyEnglish_InItsEnglishMarkup', () => {
 });
 
 test('links_Should_LeadToExistingSectionsAndPages', () => {
-  for (const [path, html] of pages)
+  const isPublished = (address) => existsSync(new URL(`../docs${address.replace(/[?#].*/, '')}`, import.meta.url));
+  for (const [path, html] of pages) {
+    /** Значки у двух языков общие, а раздел должен найтись в разметке того же языка. */
+    const icons = all(/<symbol id="([^"]+)"/g, html);
     for (const [language, markup] of Object.entries(markupOf(html))) {
-      const ids = new Set(all(/ id="([^"]+)"/g, markup));
-      const broken = all(/ href="([^"]+)"/g, markup).filter((href) => (href.startsWith('#') ? !ids.has(href.slice(1)) && !html.includes(`id="${href.slice(1)}"`) : href.startsWith('/') && !existsSync(new URL(`../docs${href.replace(/[?#].*/, '')}`, import.meta.url))));
-      assert.deepEqual(broken, [], `${path}, ${language}`);
+      const targets = new Set([...icons, ...all(/ id="([^"]+)"/g, markup)]);
+      const isBroken = (href) => (href.startsWith('#') ? !targets.has(href.slice(1)) : href.startsWith('/') && !isPublished(href));
+
+      assert.deepEqual(all(/ href="([^"]+)"/g, markup).filter(isBroken), [], `${path}, ${language}`);
     }
+  }
 });
 
 /** Ссылки на соседние папки, пути диска и упоминания личного приложения имеют смысл только на компьютере автора. */
