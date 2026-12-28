@@ -58,7 +58,7 @@ svg text { font-family: 'Golos Text', system-ui, sans-serif; }
 html[lang='en'] .page[lang='ru'] { visibility: hidden; }
 @media (min-width: 1180px) {
   .page { display: grid; grid-template-columns: 206px minmax(0, 1fr); column-gap: 54px; }
-  .rail { display: block; position: sticky; top: 74px; align-self: start; max-height: calc(100vh - 88px); overflow: auto; font-size: 14.5px; line-height: 1.35; }
+  .rail { display: block; position: sticky; top: 28px; align-self: start; max-height: calc(100vh - 56px); overflow: auto; padding-top: 24px; font-size: 14.5px; line-height: 1.35; }
 }
 .rail ol { list-style: none; padding: 0; }
 .rail li { margin: 0; }
@@ -84,7 +84,7 @@ main li + li { margin-top: 8px; }
 .part-title h2 { font-size: clamp(42px, 8vw, 84px); line-height: 1; }
 .part-title p { color: var(--ink-2); font-size: 19px; line-height: 1.55; }
 
-/* Язык и тема: на узком экране стоят в верхнем углу, на широком язык висит над оглавлением и всегда под рукой */
+/* Язык и тема стоят в правом верхнем углу */
 .top { position: absolute; z-index: 4; top: 18px; right: 20px; display: flex; gap: 10px; }
 .top button { border-radius: 99px; background: none; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
 .theme { border: 1px solid var(--line-2); padding: 7px 14px; }
@@ -93,7 +93,8 @@ main li + li { margin-top: 8px; }
 .langs button { min-width: 42px; border: 0; padding: 5px 10px; }
 .langs button:not([aria-pressed='true']):hover { color: var(--ink); }
 .langs [aria-pressed='true'] { background: var(--ink); color: var(--hall); font-weight: 700; }
-@media (min-width: 1180px) { .langs { position: fixed; top: 24px; left: max(24px, calc(50% - 582px)); } }
+/* С этой ширины справа от текста остаётся пустое поле, и язык виден при прокрутке. Кнопка темы отступает на его место: 92 px и промежуток. */
+@media (min-width: 1440px) { .langs { position: fixed; top: 18px; right: 20px; } .theme { margin-right: 102px; } }
 
 /* Кнопки и переключатели */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--seat-2); color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.2; }
