@@ -2,16 +2,9 @@
 // Запуск из корня репозитория: node --test tests/ddia-transactions/reader.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { modules } from './chapter.mjs';
 
-const page = readFileSync(new URL('../../docs/ddia/transactions/index.html', import.meta.url), 'utf8');
-const script = (id) => {
-  const source = new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`).exec(page)?.[1];
-  if (source === undefined) throw new Error(`На странице нет <script id="${id}">`);
-  return source;
-};
-const { Model, Reader } = vm.runInThisContext(`${script('model')}\n${script('reader')}\n({ Model, Reader })`);
+const { Model, Reader } = modules(['Model', 'Reader']);
 
 /** События одной строкой: «write 400, commit, write 40» — завели цену, зафиксировали, поменяли и ещё не закончили. */
 const events = (line) => line.split(', ').filter(Boolean).map((words) => {

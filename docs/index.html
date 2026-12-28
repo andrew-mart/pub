@@ -6,22 +6,52 @@
 <title>Публикации — Andrei Martyshchenko</title>
 <meta name="description" content="Интерактивные разборы: каждый механизм можно прокрутить по шагам своими руками.">
 <meta name="color-scheme" content="dark light">
-<link rel="canonical" href="https://pub.martyshchen.com/">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="ru" href="https://pub.martyshchen.com/?lang=ru">
+<link rel="alternate" hreflang="en" href="https://pub.martyshchen.com/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://pub.martyshchen.com/">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="Публикации — Andrei Martyshchenko">
-<meta property="og:description" content="Интерактивные разборы: каждый механизм можно прокрутить по шагам своими руками.">
-<meta property="og:url" content="https://pub.martyshchen.com/">
+<meta property="og:title" content="Публикации · Publications — Andrei Martyshchenko">
+<meta property="og:description" content="Интерактивные разборы: каждый механизм можно прокрутить по шагам. · Interactive explainers: play every mechanism step by step.">
 <meta property="og:image" content="https://pub.martyshchen.com/ddia/transactions/cover.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/fonts.css">
+<script>
+/** Язык страницы: чистые правила, общие для всех страниц сайта. */
+const Lang = (() => {
+  const KNOWN = ['ru', 'en'];
+
+  /** Язык из адреса главнее всего. Без него решают языки браузера, а внутри чужого приложения адрес читателю не виден, и там по умолчанию русский. */
+  function pick({ search, languages, isFramed }) {
+    const asked = new URLSearchParams(search).get('lang');
+    if (KNOWN.includes(asked)) return asked;
+    return isFramed || languages.some((language) => language.startsWith('ru')) ? 'ru' : 'en';
+  }
+
+  /** Тот же адрес на другом языке: раздел и чужие параметры остаются. */
+  function address(href, lang) {
+    const url = new URL(href);
+    url.searchParams.set('lang', lang);
+    return url.href;
+  }
+
+  return { pick, address };
+})();
+document.documentElement.lang = Lang.pick({ search: location.search, languages: navigator.languages, isFramed: false });
+</script>
 <style>
 :root { --hall: #1d1522; --seat: #291e31; --ink: #f3ebf5; --ink-2: #cdc0d4; --ink-3: #a899b1; --line: #7a6887; --focus: #4a9ee8; }
 @media (prefers-color-scheme: light) { :root { --hall: #ece8ef; --seat: #faf9fb; --ink: #241a2b; --ink-2: #53455d; --ink-3: #705f7b; --line: #9a89a7; --focus: #1f7fd1; } }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--hall); color: var(--ink); font: 400 17px/1.6 'Golos Text', system-ui, sans-serif; }
 main { max-width: 1000px; margin: 0 auto; padding: 56px 24px 96px; }
+/* Обе версии уже на странице, видна та, что на языке страницы */
+html[lang='ru'] main[lang='en'], html[lang='en'] main[lang='ru'] { display: none; }
+.langs { position: absolute; top: 18px; right: 20px; display: flex; gap: 2px; border: 1px solid var(--line); border-radius: 99px; padding: 2px; }
+.langs button { min-width: 42px; border: 0; border-radius: 99px; background: none; padding: 5px 10px; font: inherit; font-size: 14px; line-height: 1.4; color: var(--ink-2); cursor: pointer; }
+.langs button:hover { color: var(--ink); }
+.langs [aria-pressed='true'] { background: var(--ink); color: var(--hall); font-weight: 700; }
+[hidden] { display: none !important; }
 h1, h2 { margin: 0; font-family: 'Oswald', 'Arial Narrow', sans-serif; font-weight: 600; line-height: 1.1; }
 h1 { font-size: clamp(52px, 11vw, 104px); letter-spacing: -.01em; }
 h2 { font-size: clamp(30px, 4.4vw, 42px); }
@@ -42,7 +72,7 @@ a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .
 .work p { font-size: 16px; line-height: 1.5; color: var(--ink-2); }
 .work .book, .work time { font-size: 14.5px; color: var(--ink-3); }
 @media (max-width: 760px) {
-  main { padding: 32px 14px 72px; }
+  main { padding: 66px 14px 72px; }
   .work { grid-template-columns: minmax(0, 1fr); }
   .film { min-height: 190px; padding-left: 14px; }
   .film i { padding: 0 8px; font-size: 14px; }
@@ -51,12 +81,16 @@ a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .
 </style>
 </head>
 <body>
-<main>
+<div class="langs" role="group" aria-label="Язык, language" hidden>
+  <button type="button" data-lang="ru" lang="ru" title="По-русски">RU</button>
+  <button type="button" data-lang="en" lang="en" title="In English">EN</button>
+</div>
+<main lang="ru">
   <h1>Публикации</h1>
   <p class="lede">Интерактивные разборы: каждый механизм можно прокрутить по шагам своими руками. Автор — <a href="https://martyshchen.com">Andrei Martyshchenko</a>.</p>
   <ul class="works">
     <li>
-      <a class="work" href="/ddia/transactions/">
+      <a class="work" href="/ddia/transactions/?lang=ru">
         <div class="film" aria-hidden="true"><i class="one" style="--from:1;--to:3">читает 10</i><i class="one" style="--from:6;--to:8">пишет 8</i><i class="one" style="--from:9;--to:11">COMMIT</i><i style="--from:3;--to:5">читает 10</i><i class="wait" style="--from:6;--to:11">ждёт</i></div>
         <div class="about">
           <p class="book">По книге Мартина Клеппмана «Высоконагруженные приложения», глава 7</p>
@@ -68,5 +102,36 @@ a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .
     </li>
   </ul>
 </main>
+<main lang="en">
+  <h1>Publications</h1>
+  <p class="lede">Interactive explainers: you can play every mechanism step by step yourself. By <a href="https://martyshchen.com">Andrei Martyshchenko</a>.</p>
+  <ul class="works">
+    <li>
+      <a class="work" href="/ddia/transactions/?lang=en">
+        <div class="film" aria-hidden="true"><i class="one" style="--from:1;--to:3">reads 10</i><i class="one" style="--from:6;--to:8">writes 8</i><i class="one" style="--from:9;--to:11">COMMIT</i><i style="--from:3;--to:5">reads 10</i><i class="wait" style="--from:6;--to:11">waits</i></div>
+        <div class="about">
+          <p class="book">Based on “Designing Data-Intensive Applications” by Martin Kleppmann, Chapter 7</p>
+          <h2>Transactions</h2>
+          <p>One small cinema, two desks and a database. See how the order of steps breaks the data, how isolation levels help, and what goes on under the hood.</p>
+          <time datetime="2026-12-28">December 28, 2026</time>
+        </div>
+      </a>
+    </li>
+  </ul>
+</main>
+<script>
+const TITLES = { ru: document.title, en: 'Publications — Andrei Martyshchenko' };
+const buttons = [...document.querySelectorAll('[data-lang]')];
+/** Язык всегда записан в адресе: ссылку можно скопировать и переслать. */
+function show(lang) {
+  document.documentElement.lang = lang;
+  document.title = TITLES[lang];
+  history.replaceState(history.state, '', Lang.address(location.href, lang));
+  for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+}
+for (const button of buttons) button.addEventListener('click', () => show(button.dataset.lang));
+show(document.documentElement.lang);
+buttons[0].parentElement.hidden = false;
+</script>
 </body>
 </html>

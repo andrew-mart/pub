@@ -2,35 +2,16 @@
 // Запуск из корня репозитория: node --test tests/ddia-transactions/hood.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { modules, reachableSteps } from './chapter.mjs';
 
-const page = readFileSync(new URL('../../docs/ddia/transactions/index.html', import.meta.url), 'utf8');
-const script = (id) => {
-  const source = new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`).exec(page)?.[1];
-  if (source === undefined) throw new Error(`На странице нет <script id="${id}">`);
-  return source;
-};
-const { Model, Stories, Hood } = vm.runInThisContext(`${script('model')}\n${script('stories')}\n${script('hood')}\n({ Model, Stories, Hood })`);
+const { Model, Stories, Hood } = modules(['Model', 'Stories', 'Hood']);
 
-/** Каждая схема страницы: история и уровни, которые в ней можно выбрать. */
-const LABS = [...page.matchAll(/data-story="(\w+)" data-levels="([\w,]+)"/g)].map(([, story, levels]) => ({ story, levels: levels.split(',') }));
-
-/** Все шаги всех порядков, до которых читатель может дойти. */
-function* reachableSteps() {
-  for (const { story, levels } of LABS)
-    for (const [variant, { programs }] of Object.entries(Stories[story].variants))
-      for (const level of levels)
-        for (const { order, result } of Model.explore({ seed: Stories[story].seed, programs }, level, () => true))
-          for (const [index, event] of result.events.entries())
-            yield { where: `${story}/${variant}/${level}/${order.join('')}/${index}`, story, programs, level, result, index, event };
-}
 const isBroken = (text) => typeof text !== 'string' || text.trim().length < 20 || /undefined|null|NaN|\[object/.test(text);
 
 test('hood_Should_ExplainAndDrawEveryStepAReaderCanReach', () => {
   const broken = [];
   let checked = 0;
-  for (const { where, story, programs, level, result, index } of reachableSteps()) {
+  for (const { where, story, programs, level, result, index } of reachableSteps({ Model, Stories })) {
     checked += 1;
     if (isBroken(Hood.explain({ story, programs, level, result, index }))) broken.push(`объяснение ${where}`);
     if (isBroken(Hood.view({ story, programs, level, result, index }))) broken.push(`картина ${where}`);

@@ -1,27 +1,36 @@
 # pub.martyshchen.com
 
-Interactive explainers on software engineering, in Russian. Every page is a single self-contained HTML file: no framework, no build step, no requests to other servers.
+Interactive explainers on software engineering, in Russian and English. Every page is a single self-contained HTML file: no framework, no requests to other servers. Add `?lang=en` or `?lang=ru` to the address, or use the switch on the page.
 
-Интерактивные разборы, где механизм можно прокрутить по шагам.
+Интерактивные разборы, где механизм можно прокрутить по шагам. Язык выбирает параметр `lang` в адресе или переключатель на странице.
 
 | Страница | О чём |
 |---|---|
-| [Транзакции](https://pub.martyshchen.com/ddia/transactions/) | Глава 7 «Высоконагруженных приложений» Мартина Клеппмана: уровни изоляции, снимки, замки, сериализуемость |
+| [Транзакции](https://pub.martyshchen.com/ddia/transactions/?lang=ru) / [Transactions](https://pub.martyshchen.com/ddia/transactions/?lang=en) | Глава 7 «Высоконагруженных приложений» Мартина Клеппмана: уровни изоляции, снимки, замки, сериализуемость |
 
 ## Как устроена страница о транзакциях
 
 Внутри работает модель базы данных: версии строк, снимки, замки, взаимные блокировки. Она выполняет шаги двух транзакций в любом порядке и показывает, что станет с данными. Модель сверена с живыми PostgreSQL 18.6, SQL Server 2022 и MySQL 8.4, подробности на самой странице в разделе «О странице».
 
-Код лежит прямо в HTML, в отдельных `<script id="…">`: `model` считает, `stories`, `reader` и `locks` рассказывают, `page` рисует. Тесты вырезают нужные скрипты из страницы и запускают их в Node:
+Исходники лежат в `src/ddia/transactions/`: `model.js` считает, `stories.js`, `reader.js` и `locks.js` рассказывают, `hood.js` объясняет, что внутри базы, `figures.js` и `page.js` рисуют. Сборка складывает их в один файл:
 
 ```bash
-node --test
+npm install
+npm run build
+npm test
 ```
+
+## Два языка
+
+Русский текст стоит прямо в исходниках. Английский лежит рядом, в `en/*.json`, парами «фраза — перевод»: по файлу на каждый исходник. Сборка находит все фразы сама и останавливается, если у какой-то нет перевода или если пара больше не нужна. На странице оба языка сразу, поэтому переключение не требует перезагрузки: на место разметки встаёт она же на другом языке, и страница запускается заново.
+
+Поменяли русскую фразу — поменяйте её и в паре, вместе с переводом. Тесты следят, чтобы английская версия рисовала то же самое и называла те же транзакции и числа.
 
 ## Папки
 
-- `docs/` — то, что видно на сайте, его раздаёт GitHub Pages.
-- `tests/` — тесты страниц.
-- `scripts/publish.mjs` — делает из рабочей версии страницы публичную.
+- `src/` — исходники страниц и перевод.
+- `scripts/` — сборка: `build.mjs` пишет страницы в `docs/`, `i18n.mjs` достаёт фразы и ставит перевод.
+- `docs/` — то, что видно на сайте, его раздаёт GitHub Pages. `index.html` в корне и в `ddia/transactions/` собираются, остальное лежит как есть.
+- `tests/` — тесты сборки и страниц.
 
 Шрифты Oswald, Golos Text и JetBrains Mono встроены под SIL Open Font License 1.1, текст лицензии — в `docs/assets/fonts-license.txt`.

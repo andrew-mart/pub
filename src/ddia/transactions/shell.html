@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Транзакции — интерактивный разбор главы 7 книги Клеппмана</title>
+<meta name="keywords" content="Клеппман, DDIA, транзакции, ACID, уровни изоляции, MVCC, блокировки, базы данных, собеседования">
+<meta name="description" content="Интерактивный разбор главы 7 «Высоконагруженных приложений» Клеппмана: на одном кинотеатре видно, как порядок шагов ломает данные и чем за защиту платят уровни изоляции">
+<meta name="author" content="Andrei Martyshchenko">
+<meta name="date" content="2026-12-28">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="ru" href="https://pub.martyshchen.com/ddia/transactions/?lang=ru">
+<link rel="alternate" hreflang="en" href="https://pub.martyshchen.com/ddia/transactions/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://pub.martyshchen.com/ddia/transactions/">
+<!-- Превью для мессенджеров. Параметр lang они получают вместе с адресом, но страница для всех одна, поэтому здесь сразу оба языка. -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="pub.martyshchen.com">
+<meta property="og:title" content="Транзакции · Transactions">
+<meta property="og:description" content="Интерактивный разбор главы 7 книги Клеппмана: листайте шаги двух транзакций и смотрите, что станет с данными. · DDIA, Chapter 7, interactive: step through two transactions and see what happens to the data.">
+<meta property="og:image" content="https://pub.martyshchen.com/ddia/transactions/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+{{lang.js}}
+/** Внутри чужого приложения тему задаёт оно, а адрес страницы читателю не виден: своя кнопка темы и параметр в адресе там не нужны. */
+const isFramed = window.parent !== window;
+document.documentElement.classList.toggle('framed', isFramed);
+document.documentElement.lang = Lang.pick({ search: location.search, languages: navigator.languages, isFramed });
+</script>
+<style>
+{{page.css}}
+</style>
+<style id="fonts">
+/* Oswald, Golos Text, JetBrains Mono: лицензия SIL Open Font License 1.1. Оставлены только нужные символы. */
+{{fonts.css}}
+</style>
+</head>
+<body>
+{{top.html}}
+{{body.html}}
+<template id="english" data-title="Transactions: an interactive take on Chapter 7 of Kleppmann’s book">
+{{english.html}}
+</template>
+<script id="app">
+/** Вся страница: модель базы, истории, рисунки и кнопки. EN выбирает язык, и при его смене функция вызывается заново. */
+function startPage(EN) {
+{{model.js}}
+{{stories.js}}
+{{locks.js}}
+{{hood.js}}
+{{reader.js}}
+{{figures.js}}
+{{page.js}}
+}
+</script>
+<script id="switch">
+{{switch.js}}
+</script>
+</body>
+</html>

@@ -2,16 +2,9 @@
 // Запуск из корня репозитория: node --test tests/ddia-transactions/stories.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { modules } from './chapter.mjs';
 
-const page = readFileSync(new URL('../../docs/ddia/transactions/index.html', import.meta.url), 'utf8');
-const script = (id) => {
-  const source = new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`).exec(page)?.[1];
-  if (source === undefined) throw new Error(`На странице нет <script id="${id}">`);
-  return source;
-};
-const { Model, Stories } = vm.runInThisContext(`${script('model')}\n${script('stories')}\n({ Model, Stories })`);
+const { Model, Stories } = modules(['Model', 'Stories']);
 
 /** Сколько порядков шагов дали указанный исход. */
 const count = (outcome, storyId, level, variant = 'naive') => {

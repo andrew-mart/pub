@@ -3,16 +3,9 @@
 // Запуск из корня репозитория: node --test tests/ddia-transactions/locks.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { modules } from './chapter.mjs';
 
-const page = readFileSync(new URL('../../docs/ddia/transactions/index.html', import.meta.url), 'utf8');
-const script = (id) => {
-  const source = new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`).exec(page)?.[1];
-  if (source === undefined) throw new Error(`На странице нет <script id="${id}">`);
-  return source;
-};
-const { Locks } = vm.runInThisContext(`${script('model')}\n${script('stories')}\n${script('locks')}\n({ Locks })`);
+const { Locks } = modules(['Model', 'Stories', 'Locks']);
 
 /** Замки на строке одной фразой: «1:S 2:S» — обе прочитали, «1:S+X?» — держит замок на чтение и просит замок на запись. */
 const [HELD, ASKED] = [{ read: 'S', write: 'X' }, { read: 'S?', write: 'X?' }];

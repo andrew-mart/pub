@@ -1,15 +1,10 @@
 // Проверка модели базы данных со страницы «Глава 7 — Транзакции».
-// Модель живёт в самой странице, в <script id="model">: тест вырезает её оттуда и запускает в node.
 // Запуск из корня репозитория: node --test tests/ddia-transactions/model.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { modules } from './chapter.mjs';
 
-const page = readFileSync(new URL('../../docs/ddia/transactions/index.html', import.meta.url), 'utf8');
-const source = /<script id="model">([\s\S]*?)<\/script>/.exec(page)?.[1];
-if (source === undefined) throw new Error('На странице нет <script id="model">');
-const Model = vm.runInThisContext(`${source}\nModel`);
+const { Model } = modules(['Model']);
 
 /** Порядок шагов записан цифрами: '112' — два шага первой транзакции, затем шаг второй. */
 const order = (digits) => [...digits].map((digit) => Number(digit) - 1);
